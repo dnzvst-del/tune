@@ -35,7 +35,6 @@ public:
     static APVTS::ParameterLayout createParameterLayout();
 
 private:
-    juce::dsp::PitchShifter<float> shifters[2];
     double currentSampleRate = 44100.0;
     float smoothedRatio = 1.0f;
     float detectPitchHz(const float* data, int length) const;
