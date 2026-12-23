@@ -26,6 +26,8 @@ juce_add_plugin(DnZProdexAutoTune
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
 )
 
+juce_generate_juce_header(DnZProdexAutoTune)
+
 target_sources(DnZProdexAutoTune PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginProcessor.h
