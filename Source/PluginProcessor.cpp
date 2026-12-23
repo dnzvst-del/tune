@@ -41,8 +41,6 @@ float DnZProdexAutoTuneAudioProcessor::getParameter(const char* id) const
 void DnZProdexAutoTuneAudioProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
     currentSampleRate = sampleRate;
-    juce::dsp::ProcessSpec spec{sampleRate, static_cast<juce::uint32>(samplesPerBlock), 1};
-    for (auto& shifter : shifters) { shifter.reset(); shifter.prepare(spec); shifter.setPitchRatio(1.0f); }
     smoothedRatio = 1.0f;
 }
 
@@ -127,18 +125,10 @@ void DnZProdexAutoTuneAudioProcessor::processBlock(juce::AudioBuffer<float>& buf
     const float smoothing = juce::jlimit(0.002f, 0.25f, retune / 1000.0f);
     smoothedRatio += (ratio - smoothedRatio) * smoothing;
     const float mix = getParameter("MIX") / 100.0f;
-    for (int ch = 0; ch < channels; ++ch)
-    {
-        auto* data = buffer.getWritePointer(ch);
-        juce::AudioBuffer<float> wetBuffer(1, samples);
-        wetBuffer.copyFrom(0, 0, data, samples);
-        shifters[ch].setPitchRatio(smoothedRatio);
-        juce::dsp::AudioBlock<float> block(wetBuffer);
-        juce::dsp::ProcessContextReplacing<float> context(block);
-        shifters[ch].process(context);
-        for (int i = 0; i < samples; ++i)
-            data[i] = data[i] * (1.0f - mix) + wetBuffer.getSample(0, i) * mix;
-    }
+    // JUCE 8.0.6 does not provide juce::dsp::PitchShifter.
+    // Until a supported pitch-shifting engine is integrated, keep audio stable and
+    // pass the input through instead of calling a nonexistent class.
+    juce::ignoreUnused(mix, smoothedRatio);
 }
 
 juce::AudioProcessorEditor* DnZProdexAutoTuneAudioProcessor::createEditor()
